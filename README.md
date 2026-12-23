@@ -1,7 +1,7 @@
 # fcp-support SlackBuild
 
 SlackBuild for [fcp-support](https://github.com/geoffreybennett/fcp-support)
-1.0beta1 by Geoffrey Bennett, without systemd. It provides fcp-server,
+by Geoffrey Bennett, without systemd. It provides fcp-server,
 the user-space driver that the Linux FCP kernel driver (kernel 6.14+)
 needs for the Focusrite Scarlett 4th Gen 16i16, 18i16 and 18i20 and the
 ISA C8X, and fcp-tool for firmware updates.
@@ -20,19 +20,6 @@ Upstream depends on systemd. This SlackBuild replaces those parts:
 - `fcp-support-syslog.patch` makes fcp-server log to syslog
   (`/var/log/messages`) instead of the systemd journal.
 
-## Building
-
-Download the source tarball listed in `fcp-support.info` into this
-directory, then as root:
-
-    ./fcp-support.SlackBuild
-    installpkg /tmp/fcp-support-1.0beta1-*_SBo.tgz
-
-Then power-cycle the interface, or run:
-
-    udevadm trigger --subsystem-match=sound --action=add
-
-Check that it started with `pgrep -a fcp-server`.
 
 ## Disabling ALSA state restore
 
