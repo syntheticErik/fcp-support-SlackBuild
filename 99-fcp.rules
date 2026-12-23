@@ -1,0 +1,4 @@
+# Start fcp-server when a Focusrite FCP interface appears. Upstream does this
+# through a systemd unit; on Slackware udev runs a small launcher instead.
+SUBSYSTEM=="sound", ATTRS{idVendor}=="1235", KERNEL=="control*", ACTION=="add", \
+    GROUP="audio", MODE="0660", RUN+="/usr/libexec/fcp-server-start %n"

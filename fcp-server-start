@@ -1,0 +1,19 @@
+#!/bin/sh
+# Start fcp-server for a Focusrite card (called by udev with the card number).
+# Stands in for upstream's fcp-server@.service and tmpfiles.d entry.
+CARD="$1"
+
+# Socket directory shared by all instances (/run is cleared at every boot)
+mkdir -p /run/fcp-server
+chgrp audio /run/fcp-server
+chmod 2770 /run/fcp-server
+
+# Don't start a second copy for the same card
+pgrep -f "^/usr/bin/fcp-server $CARD\$" >/dev/null && exit 0
+
+# Detach fully so udev doesn't kill it when the event finishes.
+# With no terminal, fcp-server logs to syslog (/var/log/messages).
+umask 007
+RUNTIME_DIRECTORY=/run/fcp-server setsid -f /usr/bin/fcp-server "$CARD" \
+  >/dev/null 2>&1 </dev/null
+exit 0

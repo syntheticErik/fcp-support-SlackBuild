@@ -1,0 +1,57 @@
+--- a/server/log.c
++++ b/server/log.c
+@@ -8,29 +8,20 @@
+ #include <string.h>
+ #include <unistd.h>
+ #include <sys/stat.h>
+-#include <systemd/sd-journal.h>
++#include <syslog.h>
+ 
+ #include "log.h"
+ 
+ // Global state
+-static bool use_systemd = false;
++static bool use_syslog = false;
+ static log_level_t current_level = LOG_LEVEL_INFO;
+ 
+-static bool check_journal_stream(void) {
+-  const char *env = getenv("JOURNAL_STREAM");
+-  if (!env) return false;
+-
+-  unsigned long long dev = 0, inode = 0;
+-  if (sscanf(env, "%llu:%llu", &dev, &inode) != 2) return false;
+-
+-  struct stat statbuf;
+-  if (fstat(STDERR_FILENO, &statbuf) < 0) return false;
+-
+-  return statbuf.st_dev == dev && statbuf.st_ino == inode;
+-}
+-
+ void log_init(void) {
+-  use_systemd = check_journal_stream();
++  // Without systemd there is no journal; when started detached (by udev)
++  // stderr goes nowhere, so log to syslog instead
++  use_syslog = !isatty(STDERR_FILENO);
++  if (use_syslog)
++    openlog("fcp-server", LOG_PID, LOG_DAEMON);
+ 
+   const char *env = getenv("LOG_LEVEL");
+   if (env) {
+@@ -49,7 +40,7 @@
+   va_list args;
+   va_start(args, fmt);
+ 
+-  if (use_systemd) {
++  if (use_syslog) {
+     char buf[1024];
+     vsnprintf(buf, sizeof(buf), fmt, args);
+ 
+@@ -61,7 +52,7 @@
+       case LOG_LEVEL_DEBUG: priority = LOG_DEBUG; break;
+     }
+ 
+-    sd_journal_print(priority, "%s", buf);
++    syslog(priority, "%s", buf);
+   } else {
+     FILE *out = level <= LOG_LEVEL_WARNING ? stderr : stdout;
+     vfprintf(out, fmt, args);

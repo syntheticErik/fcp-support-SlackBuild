@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+           |-----handy-ruler------------------------------------------------------|
+fcp-support: fcp-support (Focusrite Control Protocol user-space driver)
+fcp-support:
+fcp-support: fcp-server is the user-space half of the Linux FCP driver for the
+fcp-support: Focusrite Scarlett 4th Gen 16i16, 18i16 and 18i20 and ISA C8X.
+fcp-support: It is required for alsa-scarlett-gui to control these interfaces.
+fcp-support: fcp-tool handles firmware updates from the command line.
+fcp-support:
+fcp-support: Adapted for Slackware: udev starts fcp-server without systemd.
+fcp-support:
+fcp-support: Homepage: https://github.com/geoffreybennett/fcp-support
+fcp-support:

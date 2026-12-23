@@ -1,0 +1,25 @@
+fcp-support provides fcp-server, the user-space driver that the Linux
+FCP kernel driver (kernel 6.14+) needs for the Focusrite Scarlett 4th
+Gen 16i16, 18i16 and 18i20 and the ISA C8X, and fcp-tool for firmware
+updates. alsa-scarlett-gui needs it to control these interfaces.
+
+Upstream starts fcp-server through a systemd unit and logs to the
+systemd journal. This SlackBuild replaces both: a udev rule runs
+/usr/libexec/fcp-server-start when the interface is plugged in, and
+fcp-server logs to syslog. To control the interface, your user must be
+in the audio group.
+
+Firmware for these interfaces goes in /usr/lib/firmware/scarlett4, from
+https://github.com/geoffreybennett/scarlett4-firmware
+
+If interface settings change when it is plugged in or the system boots,
+ALSA's own state restore is overwriting them. See FAQ.md in the
+alsa-scarlett-gui documentation; on Slackware that means
+"chmod -x /etc/rc.d/rc.alsa" and removing /var/lib/alsa/asound.state.
+udev also restores ALSA state when a card appears; to stop that, add an
+empty override as root:
+
+  touch /etc/udev/rules.d/90-alsa-restore.rules
+  udevadm control --reload
+
+This applies to all sound cards, so it isn't done by the package.
